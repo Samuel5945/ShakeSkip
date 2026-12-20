@@ -109,6 +109,33 @@ public class SkipMatcherTest {
             expect(!SkipMatcher.isAdClose(label), "should not be ad close: [" + label + "]");
         }
 
+        String[] close = {
+                "关闭", "關閉", "关闭广告", "關閉廣告", "×", "✕", "✖",
+                "╳", "✗", "✘", "x", "X", "Close", "CLOSE", "close ad"
+        };
+        for (String label : close) {
+            expect(SkipMatcher.isClose(label), "should close: [" + label + "]");
+        }
+        String[] notClose = {
+                "", "广告", "跳过", "关闭设置", "x5", "1x", "关闭提醒",
+                "close to the edge of the screen which is a very long text label",
+                null
+        };
+        for (String label : notClose) {
+            expect(!SkipMatcher.isClose(label), "should not close: [" + label + "]");
+        }
+        String[] closeIds = {
+                "com.example:id/iv_close", "com.example:id/ad_close_btn",
+                "com.baidu.netdisk:id/banner_item_close", "com.example:id/dismiss"
+        };
+        for (String id : closeIds) {
+            expect(SkipMatcher.isCloseId(id), "should close by id: [" + id + "]");
+        }
+        String[] notCloseIds = {"", "com.example:id/closed_caption", "com.example:id/ad_btn", null};
+        for (String id : notCloseIds) {
+            expect(!SkipMatcher.isCloseId(id), "should not close by id: [" + id + "]");
+        }
+
         // 支付/金融场景保护
         expect(SkipMatcher.isPaymentContext("com.jingdong.app.mall",
                 "com.jingdong.app.mall.pay.JDPayActivity", ""), "JD pay activity must be protected");

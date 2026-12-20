@@ -542,7 +542,7 @@ public class ShakeAccessibilityService extends AccessibilityService {
         if (tryClickCoolApkSplash(root, screen)) {
             return true;
         }
-        return findAndClickInRoot(root, screen, deadline);
+        return findAndClickInRoot(root, screen, fromShake, deadline);
     }
 
     private boolean isAutoSplashWindowOpen(String pkg) {
@@ -882,7 +882,8 @@ public class ShakeAccessibilityService extends AccessibilityService {
      * 广度优先扫描一个窗口：广告"跳过"按钮通常在较浅层，BFS 比 DFS 更快遇到它。
      * 找到"跳过"就点；找不到时，记住第一个位于右上角的"关闭"候选，扫描结束后点它。
      */
-    private boolean findAndClickInRoot(AccessibilityNodeInfo root, Rect screen, long deadline) {
+    private boolean findAndClickInRoot(AccessibilityNodeInfo root, Rect screen,
+                                       boolean fromShake, long deadline) {
         final ArrayDeque<AccessibilityNodeInfo> queue = new ArrayDeque<>();
         queue.add(root);
         int visited = 0;
@@ -909,7 +910,7 @@ public class ShakeAccessibilityService extends AccessibilityService {
                                 return true;
                             }
                         } else if (closeCandidate == null && clickClose
-                                && isCloseNode(node, screen)) {
+                                && isCloseNode(node, screen, fromShake)) {
                             closeCandidate = node;
                         }
                     }
@@ -1210,18 +1211,35 @@ public class ShakeAccessibilityService extends AccessibilityService {
         return SkipMatcher.isSkipId(viewId);
     }
 
-    private boolean isCloseNode(AccessibilityNodeInfo node, Rect screen) {
+    private boolean isCloseNode(AccessibilityNodeInfo node, Rect screen, boolean fromShake) {
         CharSequence text = node.getText();
         CharSequence desc = node.getContentDescription();
         String textStr = text == null ? "" : text.toString();
         String descStr = desc == null ? "" : desc.toString();
-        // 只接受明确写着“关闭广告 / Close Ad”的按钮。
-        // 普通“关闭 / × / Close”以及普通 close id 一律不碰。
-        if (!SkipMatcher.isAdClose(textStr) && !SkipMatcher.isAdClose(descStr)) {
-            return false;
+        boolean explicitAdClose = SkipMatcher.isAdClose(textStr)
+                || SkipMatcher.isAdClose(descStr);
+        if (!explicitAdClose) {
+            // 自动模式永远不点普通 X；摇一摇是用户主动行为，可以点右上角关闭。
+            if (!fromShake) {
+                return false;
+            }
+            boolean matched = SkipMatcher.isClose(textStr)
+                    || SkipMatcher.isClose(descStr);
+            if (!matched) {
+                String viewId = null;
+                try {
+                    viewId = node.getViewIdResourceName();
+                } catch (Exception ignored) {
+                    // 没有 id 权限或节点失效
+                }
+                matched = SkipMatcher.isCloseId(viewId);
+            }
+            if (!matched) {
+                return false;
+            }
         }
-        // 关闭兜底只用于开屏时间窗内
-        if (!isWithinSplashWindow(pkgOf(node))) {
+        // 自动模式的明确“关闭广告”仍限制在开屏时间窗内
+        if (!fromShake && !isWithinSplashWindow(pkgOf(node))) {
             return false;
         }
         // 只把位于屏幕右上区域的"关闭 / ×"当作广告关闭按钮

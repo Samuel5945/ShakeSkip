@@ -147,6 +147,25 @@ final class SkipMatcher {
                 || lower.equals("close_ad");
     }
 
+    /** 普通右上角“关闭 / × / Close”类按钮；只在摇一摇模式下作为关闭兜底。 */
+    static boolean isClose(String raw) {
+        String s = normalize(raw);
+        if (s.isEmpty() || s.length() > MAX_LABEL_LENGTH) {
+            return false;
+        }
+        if (s.contains("关闭广告") || s.contains("關閉廣告")) {
+            return true;
+        }
+        String lower = s.toLowerCase(Locale.ROOT);
+        if (lower.equals("close") || lower.equals("close ad") || lower.equals("closead")) {
+            return true;
+        }
+        return s.equals("关闭") || s.equals("關閉")
+                || s.equals("×") || s.equals("✕") || s.equals("✖")
+                || s.equals("╳") || s.equals("✗") || s.equals("✘")
+                || lower.equals("x");
+    }
+
     /**
      * contentDescription 里偶尔会直接写广告 SDK 的控件名/资源 id（例如 GDT 的
      * GdtCountDownView）。不能把随便含 "skip" 的描述（如 ShakeSkip-0.3.apk）当成跳过；
@@ -261,6 +280,18 @@ final class SkipMatcher {
         }
         // GKD 全局开屏规则同样把 count+down（且不是 download）当作跳过控件
         return s.contains("count") && s.contains("down") && !s.contains("download");
+    }
+
+    /** 按控件 id 识别关闭按钮；摇一摇模式下和右上角位置一起使用。 */
+    static boolean isCloseId(String raw) {
+        String s = normalize(raw).toLowerCase(Locale.ROOT);
+        if (s.isEmpty()) {
+            return false;
+        }
+        if (s.contains("dismiss")) {
+            return true;
+        }
+        return s.contains("close") && !s.contains("closed");
     }
 
     /**
