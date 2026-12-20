@@ -449,7 +449,8 @@ public class MainActivity extends Activity
 
     private void showUpdateDialog(final UpdateManager.ReleaseInfo info) {
         final String current = UpdateManager.currentVersion(this);
-        if (info.apkUrl == null || info.apkUrl.isEmpty()) {
+        if ((info.apkUrl == null || info.apkUrl.isEmpty())
+                && (info.apkFallbackUrl == null || info.apkFallbackUrl.isEmpty())) {
             showQuarkFallback(R.string.update_no_apk_title,
                     getString(R.string.update_no_apk_message));
             return;
@@ -489,8 +490,9 @@ public class MainActivity extends Activity
     }
 
     private void startDownload(final UpdateManager.ReleaseInfo info) {
-        if (updateDownloading || info == null || info.apkUrl == null
-                || info.apkUrl.isEmpty()) {
+        if (updateDownloading || info == null
+                || ((info.apkUrl == null || info.apkUrl.isEmpty())
+                && (info.apkFallbackUrl == null || info.apkFallbackUrl.isEmpty()))) {
             return;
         }
         updateDownloading = true;
@@ -500,7 +502,8 @@ public class MainActivity extends Activity
         progress.setCancelable(false);
         progress.show();
         updateProgressDialog = progress;
-        UpdateManager.downloadApk(this, info.apkUrl, new UpdateManager.DownloadCallback() {
+        UpdateManager.downloadApk(this, info.apkUrl, info.apkFallbackUrl,
+                new UpdateManager.DownloadCallback() {
             @Override
             public void onProgress(int percent) {
                 if (progress.isShowing() && !isFinishing()) {

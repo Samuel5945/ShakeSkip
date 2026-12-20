@@ -4,17 +4,17 @@
 「跳过 / Skip」按钮；也可以开启「自动跳过」。现在支持应用级规则、支付保护、
 摇动诊断和自更新。
 
-- 当前版本：**0.2**（versionCode 19）
+- 当前版本：**0.3**（versionCode 20）
 - 包名：`com.dsh.shakeskip`
 - 开源协议：[MIT](LICENSE)
 - GitHub：<https://github.com/Samuel5945/ShakeSkip>
 - 下载：
   - GitHub Releases：<https://github.com/Samuel5945/ShakeSkip/releases>
   - 夸克网盘：<https://pan.quark.cn/s/cec3a2197bbf>
-- 文件名：`ShakeSkip-0.2.apk`
+- 文件名：`ShakeSkip-0.3.apk`
 
-> v0.1 是第一个公开版本（内部开发版到 2.7）；当前 v0.2 的 versionCode 为 19，
-> 可以直接覆盖 v0.1。
+> v0.1 是第一个公开版本（内部开发版到 2.7）；当前 v0.3 的 versionCode 为 20，
+> 可以直接覆盖 v0.1 / v0.2。
 
 ## 功能
 
@@ -30,7 +30,7 @@
 
 ## 安装
 
-1. 从 GitHub Releases 或夸克网盘下载 `ShakeSkip-0.2.apk`，用文件管理器安装
+1. 从 GitHub Releases 或夸克网盘下载 `ShakeSkip-0.3.apk`，用文件管理器安装
    （需要允许安装未知应用）。
 2. 打开「摇一摇」，点「去开启」，在系统无障碍列表里找到「摇一摇」并打开。
 3. Android 13 及以上如果提示「受限设置」：到 系统设置 → 应用 → 摇一摇 →
@@ -207,6 +207,12 @@ java -cp build/test com.dsh.shakeskip.VersionUtilTest
 
 ## 更新记录
 
+- **v0.3**：修复部分网络下 GitHub 直连下载超时：
+  ① 下载优先走 GitHub API 的 release assets 接口
+  （`api.github.com/repos/<owner>/<repo>/releases/assets/<id>`，`Accept: application/octet-stream`），
+  避免 `github.com/.../releases/download/...` 的 443 连接超时；
+  ② 该接口失败后再试 `github.com` 原始下载地址，仍失败才提示夸克网盘；
+  ③ 连接超时从 15 秒放宽到 20 秒。需要先手动安装一次 v0.3，之后的版本即可走 API 下载。
 - **v0.2**：精简界面：
   ① 顶部把「无障碍设置」和「后台运行」两个按钮并列，直接显示无障碍和后台运行状态；
   ② 「工作原理与说明」默认收起，点击标题展开；

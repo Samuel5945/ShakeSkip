@@ -26,6 +26,8 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 /** GitHub Release 更新检查、APK 下载和系统安装。 */
 final class UpdateManager {
@@ -34,7 +36,7 @@ final class UpdateManager {
     private static final String API_URL =
             "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static final String USER_AGENT = "ShakeSkip-Updater";
-    private static final int CONNECT_TIMEOUT_MS = 15000;
+    private static final int CONNECT_TIMEOUT_MS = 20000;
     private static final int READ_TIMEOUT_MS = 30000;
     private static final long MAX_APK_BYTES = 80L * 1024L * 1024L;
     private static final int INSTALL_REQUEST_CODE = 0x534B;
@@ -57,15 +59,17 @@ final class UpdateManager {
         final String tagName;
         final String version;
         final String apkUrl;
+        final String apkFallbackUrl;
         final String apkName;
         final String htmlUrl;
         final String body;
 
-        ReleaseInfo(String tagName, String version, String apkUrl, String apkName,
-                    String htmlUrl, String body) {
+        ReleaseInfo(String tagName, String version, String apkUrl, String apkFallbackUrl,
+                    String apkName, String htmlUrl, String body) {
             this.tagName = tagName;
             this.version = version;
             this.apkUrl = apkUrl;
+            this.apkFallbackUrl = apkFallbackUrl;
             this.apkName = apkName;
             this.htmlUrl = htmlUrl;
             this.body = body;
@@ -142,6 +146,7 @@ final class UpdateManager {
                     JSONObject json = new JSONObject(text);
                     String tagName = json.optString("tag_name", "");
                     String apkUrl = "";
+                    String apkFallbackUrl = "";
                     String apkName = "";
                     JSONArray assets = json.optJSONArray("assets");
                     if (assets != null) {
@@ -154,7 +159,14 @@ final class UpdateManager {
                             String assetUrl = asset.optString("browser_download_url", "");
                             if (assetUrl.length() > 0 && name.toLowerCase().endsWith(".apk")) {
                                 apkName = name;
-                                apkUrl = assetUrl;
+                                apkFallbackUrl = assetUrl;
+                                long assetId = asset.optLong("id", 0L);
+                                // github.com 的附件地址在部分网络会连不上；
+                                // api.github.com 能读取 Release，通常也能走附件接口。
+                                apkUrl = assetId > 0
+                                        ? "https://api.github.com/repos/" + REPO
+                                        + "/releases/assets/" + assetId
+                                        : assetUrl;
                                 break;
                             }
                         }
@@ -163,6 +175,7 @@ final class UpdateManager {
                             tagName,
                             VersionUtil.normalizeVersion(tagName),
                             apkUrl,
+                            apkFallbackUrl,
                             apkName,
                             json.optString("html_url", ""),
                             json.optString("body", ""));
@@ -178,90 +191,114 @@ final class UpdateManager {
         }, "update-check").start();
     }
 
-    /** 下载 Release 里的 APK 到应用缓存目录。回调在主线程。 */
+    /**
+     * 下载 Release 里的 APK 到应用缓存目录。优先走 GitHub API 的附件接口
+     * （api.github.com），失败后再试 github.com 的 browser_download_url；
+     * 两者都失败时由调用方回退到夸克网盘。回调在主线程。
+     */
     static void downloadApk(final Context context, final String apkUrl,
+                            final String apkFallbackUrl,
                             final DownloadCallback callback) {
         final Context app = context.getApplicationContext();
+        final List<String> urls = new ArrayList<>();
+        if (apkUrl != null && !apkUrl.isEmpty()) {
+            urls.add(apkUrl);
+        }
+        if (apkFallbackUrl != null && !apkFallbackUrl.isEmpty()
+                && !urls.contains(apkFallbackUrl)) {
+            urls.add(apkFallbackUrl);
+        }
         new Thread(new Runnable() {
             @Override
             public void run() {
                 final File part = new File(app.getCacheDir(), "update.apk.part");
                 final File target = new File(app.getCacheDir(), "update.apk");
-                HttpURLConnection connection = null;
-                try {
-                    //noinspection ResultOfMethodCallIgnored
-                    part.delete();
-                    //noinspection ResultOfMethodCallIgnored
-                    target.delete();
-                    connection = openConnection(apkUrl, "application/octet-stream");
-                    int code = connection.getResponseCode();
-                    if (code < 200 || code >= 300) {
-                        postDownloadError(callback, "GitHub 返回 HTTP " + code);
-                        return;
-                    }
-                    long total = connection.getContentLengthLong();
-                    if (total > MAX_APK_BYTES) {
-                        postDownloadError(callback, "安装包过大");
-                        return;
-                    }
-                    long done = 0;
-                    int lastPercent = -1;
-                    try (InputStream in = connection.getInputStream();
-                         OutputStream out = new FileOutputStream(part)) {
-                        byte[] buffer = new byte[8192];
-                        int n;
-                        while ((n = in.read(buffer)) > 0) {
-                            out.write(buffer, 0, n);
-                            done += n;
-                            if (done > MAX_APK_BYTES) {
-                                throw new Exception("安装包过大");
-                            }
-                            if (total > 0) {
-                                int percent = (int) Math.min(100L, done * 100L / total);
-                                if (percent != lastPercent) {
-                                    lastPercent = percent;
-                                    postProgress(callback, percent);
-                                }
-                            }
+                //noinspection ResultOfMethodCallIgnored
+                target.delete();
+                if (urls.isEmpty()) {
+                    postDownloadError(callback, "没有可用的下载地址");
+                    return;
+                }
+                Exception lastError = null;
+                for (String url : urls) {
+                    try {
+                        //noinspection ResultOfMethodCallIgnored
+                        part.delete();
+                        fetchApkToFile(url, part, callback);
+                        PackageManager pm = app.getPackageManager();
+                        PackageInfo archive = pm.getPackageArchiveInfo(
+                                part.getAbsolutePath(), 0);
+                        if (archive == null
+                                || !app.getPackageName().equals(archive.packageName)) {
+                            throw new Exception("下载的文件不是本应用的安装包");
                         }
-                    }
-                    if (total > 0 && done != total) {
-                        postDownloadError(callback, "下载不完整");
+                        PackageInfo installed = pm.getPackageInfo(app.getPackageName(), 0);
+                        if (archive.versionCode <= installed.versionCode) {
+                            throw new Exception("下载的安装包版本没有更新");
+                        }
+                        if (!part.renameTo(target)) {
+                            throw new Exception("无法保存下载的安装包");
+                        }
+                        postDownloadSuccess(callback, target);
                         return;
+                    } catch (Exception e) {
+                        //noinspection ResultOfMethodCallIgnored
+                        part.delete();
+                        lastError = e;
                     }
-                    if (done <= 0) {
-                        postDownloadError(callback, "下载结果为空");
-                        return;
+                }
+                postDownloadError(callback, lastError == null
+                        || lastError.getMessage() == null
+                        ? "网络错误" : lastError.getMessage());
+            }
+        }, "update-download").start();
+    }
+
+    private static void fetchApkToFile(String url, File part,
+                                       DownloadCallback callback) throws Exception {
+        HttpURLConnection connection = null;
+        try {
+            connection = openConnection(url, "application/octet-stream");
+            int code = connection.getResponseCode();
+            if (code < 200 || code >= 300) {
+                throw new Exception("GitHub 返回 HTTP " + code);
+            }
+            long total = connection.getContentLengthLong();
+            if (total > MAX_APK_BYTES) {
+                throw new Exception("安装包过大");
+            }
+            long done = 0;
+            int lastPercent = -1;
+            try (InputStream in = connection.getInputStream();
+                 OutputStream out = new FileOutputStream(part)) {
+                byte[] buffer = new byte[8192];
+                int n;
+                while ((n = in.read(buffer)) > 0) {
+                    out.write(buffer, 0, n);
+                    done += n;
+                    if (done > MAX_APK_BYTES) {
+                        throw new Exception("安装包过大");
                     }
-                    PackageManager pm = app.getPackageManager();
-                    PackageInfo archive = pm.getPackageArchiveInfo(
-                            part.getAbsolutePath(), 0);
-                    if (archive == null || !app.getPackageName().equals(archive.packageName)) {
-                        postDownloadError(callback, "下载的文件不是本应用的安装包");
-                        return;
-                    }
-                    PackageInfo installed = pm.getPackageInfo(app.getPackageName(), 0);
-                    if (archive.versionCode <= installed.versionCode) {
-                        postDownloadError(callback, "下载的安装包版本没有更新");
-                        return;
-                    }
-                    if (!part.renameTo(target)) {
-                        postDownloadError(callback, "无法保存下载的安装包");
-                        return;
-                    }
-                    postDownloadSuccess(callback, target);
-                } catch (Exception e) {
-                    //noinspection ResultOfMethodCallIgnored
-                    part.delete();
-                    postDownloadError(callback, e.getMessage() == null
-                            ? "网络错误" : e.getMessage());
-                } finally {
-                    if (connection != null) {
-                        connection.disconnect();
+                    if (total > 0) {
+                        int percent = (int) Math.min(100L, done * 100L / total);
+                        if (percent != lastPercent) {
+                            lastPercent = percent;
+                            postProgress(callback, percent);
+                        }
                     }
                 }
             }
-        }, "update-download").start();
+            if (total > 0 && done != total) {
+                throw new Exception("下载不完整");
+            }
+            if (done <= 0) {
+                throw new Exception("下载结果为空");
+            }
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
     }
 
     /** 用 PackageInstaller 安装已下载的 APK；系统会显示确认界面。 */
