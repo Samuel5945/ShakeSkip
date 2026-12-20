@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">摇一摇</string>
+    <string name="title">摇一摇</string>
+    <string name="subtitle">摇一摇手机，跳过开屏广告。</string>
+
+    <string name="status_on">无障碍服务：已开启</string>
+    <string name="status_off">无障碍服务：未开启</string>
+    <string name="status_on_disconnected">无障碍服务：已开启，但未连接</string>
+    <string name="hint_disconnected">系统显示已开启，但应用没有连接到无障碍服务。请到系统无障碍设置里把「摇一摇」关闭再打开一次，然后回到本应用。</string>
+    <string name="btn_enable">去开启</string>
+    <string name="btn_settings">无障碍设置</string>
+    <string name="hint_off">首次使用：点「去开启」，在系统无障碍列表里找到「摇一摇」并打开，不需要 Root。\n如果提示「受限设置」：到 系统设置 → 应用 → 摇一摇 → 右上角 ⋮ → 允许受限设置，然后再回来开启。</string>
+    <string name="hint_on">服务运行中，并会显示一条常驻通知，用来保证在其他应用里也能收到摇动。去有开屏广告的应用，摇一摇手机试试。\n如果开了「自动跳过」，检测到跳过按钮时也会自动点击。</string>
+
+    <string name="section_sensitivity">摇动灵敏度</string>
+    <string name="sensitivity_hint">调得越高，越轻的摇动也会触发；建议先用下面的摇动测试试一下。</string>
+    <string name="sens_low">低</string>
+    <string name="sens_mid">中</string>
+    <string name="sens_high">高</string>
+
+    <string name="section_options">选项</string>
+    <string name="opt_vibrate">跳过成功时轻震一下</string>
+    <string name="opt_close">也点击右上角「关闭 / ×」</string>
+    <string name="opt_auto">自动跳过（不用摇一摇）</string>
+    <string name="opt_auto_hint">自动模式：只在应用重新进入前台的 10 秒内识别开屏跳过按钮，每次进入最多自动点 1 次；支付、密码、验证码、输入法键盘等界面不点击。关闭后只有摇一摇才触发。</string>
+    <string name="opt_diag_export">摇一摇时导出诊断记录到 下载/DSH-Go</string>
+    <string name="opt_diag_hint">默认开启，用于排查识别不到的应用。记录包含当时可见的控件文字，只保存在本机；下一次摇动会覆盖，不需要可在这里关闭。</string>
+
+    <string name="section_test">摇动测试</string>
+    <string name="test_hint">请拿起手机摇一摇，看看当前灵敏度能否识别。</string>
+    <string name="test_value">当前晃动强度 0.0 · 触发阈值 13.0</string>
+
+    <string name="section_update">版本与更新</string>
+    <string name="update_current_version">当前版本 %1$s</string>
+    <string name="btn_check_update">检查更新</string>
+    <string name="btn_quark_download">网盘下载</string>
+    <string name="update_hint">打开应用时每天检查一次 GitHub Release；发现新版本会提示下载并安装。GitHub 连不上时可用夸克网盘。</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_latest_title">已是最新版本</string>
+    <string name="update_latest_message">当前版本 %1$s，已经是最新版本。</string>
+    <string name="update_check_failed_title">无法检查更新</string>
+    <string name="update_check_failed_message">无法连接 GitHub 检查更新。\n可以到夸克网盘下载最新版本。\n\n%1$s</string>
+    <string name="update_found_title">发现新版本 %1$s</string>
+    <string name="update_found_message">当前版本 %1$s。\n\n%2$s\n\n如果 GitHub 下载失败，可以改走夸克网盘。</string>
+    <string name="update_no_notes">暂无更新说明。</string>
+    <string name="update_github_download">GitHub 下载</string>
+    <string name="update_quark">夸克网盘</string>
+    <string name="update_cancel">取消</string>
+    <string name="update_no_apk_title">暂时没有 APK</string>
+    <string name="update_no_apk_message">这个 Release 没有附带 APK 文件。请到夸克网盘下载最新版本。</string>
+    <string name="update_permission_title">允许安装未知应用</string>
+    <string name="update_permission_message">为了安装更新，请在系统设置里允许「摇一摇」安装未知应用。允许后返回会自动继续下载。</string>
+    <string name="update_permission_go">去设置</string>
+    <string name="update_downloading">正在下载更新…</string>
+    <string name="update_downloading_progress">正在下载更新… %1$d%%</string>
+    <string name="update_download_failed_title">下载失败</string>
+    <string name="update_download_failed_message">从 GitHub 下载失败：%1$s\n\n可以到夸克网盘下载最新版本。</string>
+    <string name="update_install_failed_title">安装失败</string>
+    <string name="update_install_failed_message">安装失败：%1$s\n\n可以到夸克网盘下载最新版本。</string>
+    <string name="update_install_started">下载完成，正在打开安装界面…</string>
+    <string name="update_quark_open_failed">没有可用的浏览器打开夸克网盘。</string>
+    <string name="update_install_success">更新已安装。</string>
+    <string name="update_install_failed_short">无法打开安装确认界面。</string>
+    <string name="update_install_failed">安装失败：%1$s</string>
+    <string name="update_unknown_error">未知错误</string>
+
+    <string name="section_background">后台运行</string>
+    <string name="battery_ok">电池优化：已关闭（允许后台运行）</string>
+    <string name="battery_bad">电池优化：未关闭（后台可能被系统冻结）</string>
+    <string name="battery_button_off">允许后台运行（关闭电池优化）</string>
+    <string name="battery_button_on">打开应用设置</string>
+    <string name="battery_hint">如果离开本应用一段时间后摇动没反应：请关闭电池优化；荣耀/华为还需要到 设置 → 电池 → 应用启动管理，把本应用改成手动管理，并允许自启动、关联启动、后台活动。</string>
+
+    <string name="section_how">工作原理与说明</string>
+    <string name="how_it_works">• 开启无障碍服务后，摇动手机时本应用会扫描当前屏幕，寻找文字或描述里带「跳过 / Skip」的按钮并点击。\n• 找不到「跳过」时，会尝试点击屏幕右上角的「关闭 / ×」（可在选项里关掉）。\n• 部分应用的开屏规则参考 GKD 订阅（MIT License），仅在应用刚启动的时间窗内生效。\n• 部分广告是纯图片或特殊控件，系统可能识别不到；个别应用也会屏蔽辅助点击，这些属于系统限制。\n• 开启「摇一摇时导出诊断记录」时，当前控件的文字摘要会写到本机 下载/DSH-Go/shakeskip-diag.txt（可在选项关闭）。\n• 检查更新时会访问 GitHub Release：读取最新版本号，必要时下载 APK；安装更新由系统校验签名。除此之外不联网、不上传屏幕内容或其他数据。</string>
+    <string name="footer_format">v%1$s · 开源 · 更新检查会联网</string>
+
+    <string name="accessibility_description">在你摇动手机（或开启自动模式）时，查找当前屏幕上文字包含「跳过 / Skip」的按钮并点击，也可以点击右上角的「关闭 / ×」，用来跳过开屏广告。屏幕内容只在内存中匹配；开启诊断时才会写到本机文件，不上传。检查更新由应用主界面发起，无障碍服务本身不访问网络。</string>
+</resources>

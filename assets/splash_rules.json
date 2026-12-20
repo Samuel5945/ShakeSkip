@@ -1,0 +1,244 @@
+{
+ "source": "@gkd-kit/subscription 1.186.0 (MIT License)",
+ "apps": {
+  "com.eco.global.app": {
+   "rules": [
+    {
+     "class": "ImageView",
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.eco.global.app:id/adview_jump"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.picacomic.fregata": {
+   "rules": [
+    {
+     "class": null,
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.picacomic.fregata:id/imageButton_popup_close"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.dubox.drive": {
+   "rules": [
+    {
+     "class": null,
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.dubox.drive:id/ivClose"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.shanghaionstar": {
+   "rules": [
+    {
+     "class": null,
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.shanghaionstar:id/jump_view"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.handsgo.jiakao.android": {
+   "rules": [
+    {
+     "class": null,
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.handsgo.jiakao.android:id/closeLayout"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.yek.android.kfc.activitys": {
+   "rules": [
+    {
+     "class": null,
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.yek.android.kfc.activitys:id/splash_tv_3"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.kkeji.news.client": {
+   "rules": [
+    {
+     "class": null,
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.kkeji.news.client:id/tv_counter"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.hxak.liangongbao": {
+   "rules": [
+    {
+     "class": null,
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.hxak.liangongbao:id/time_down"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.example.pptv": {
+   "rules": [
+    {
+     "class": null,
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.example.pptv:id/view_count_shake"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.taobao.taobao": {
+   "rules": [
+    {
+     "class": null,
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.taobao.taobao:id/close"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.xiaote": {
+   "rules": [
+    {
+     "class": null,
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.xiaote:id/ad_close"
+      },
+      {
+       "attr": "text",
+       "op": "*=",
+       "value": "关闭"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.ky.medical.reference": {
+   "rules": [
+    {
+     "class": null,
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.ky.medical.reference:id/btn_go"
+      },
+      {
+       "attr": "text",
+       "op": "^=",
+       "value": "关闭"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.cmstop.shaoxing": {
+   "rules": [
+    {
+     "class": null,
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "=",
+       "value": "com.cmstop.shaoxing:id/roundProgressBar"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  },
+  "com.zgnet.eClass": {
+   "rules": [
+    {
+     "class": "TextView",
+     "conditions": [
+      {
+       "attr": "id",
+       "op": "$=",
+       "value": "tv_close_time"
+      },
+      {
+       "attr": "text",
+       "op": "^=",
+       "value": "关闭"
+      }
+     ],
+     "activities": [],
+     "excludeActivities": []
+    }
+   ]
+  }
+ }
+}

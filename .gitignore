@@ -1,0 +1,16 @@
+# 构建产物
+/build/
+/dist/
+*.class
+
+# 本地签名密钥（官方发布用，绝不提交）
+keystore.jks
+keystore.properties
+*.keystore
+*.jks
+
+# IDE / 本地环境
+.idea/
+*.iml
+local.properties
+.DS_Store
