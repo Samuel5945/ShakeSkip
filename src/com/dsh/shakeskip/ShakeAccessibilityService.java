@@ -1184,16 +1184,21 @@ public class ShakeAccessibilityService extends AccessibilityService {
     private boolean isSkipNode(AccessibilityNodeInfo node) {
         CharSequence text = node.getText();
         CharSequence desc = node.getContentDescription();
-        if (SkipMatcher.isSkip(text == null ? "" : text.toString())) {
+        String textStr = text == null ? "" : text.toString();
+        String descStr = desc == null ? "" : desc.toString();
+        // 文件列表/聊天附件里的文件名（ShakeSkip-*.apk、*.md 等）不是跳过按钮
+        if (SkipMatcher.isFileName(textStr) || SkipMatcher.isFileName(descStr)) {
+            return false;
+        }
+        if (SkipMatcher.isSkip(textStr)) {
             return true;
         }
-        String descStr = desc == null ? "" : desc.toString();
         if (SkipMatcher.isSkip(descStr)) {
             return true;
         }
-        // 有些广告 SDK 把倒计时/跳过控件写在 contentDescription 里
-        // （例如 "GdtCountDownView"）
-        if (SkipMatcher.isSkipId(descStr)) {
+        // contentDescription 只认明确的广告 SDK 控件名/资源 id，
+        // 不能把任意含 "skip" 的文字（如 ShakeSkip）当控件 id。
+        if (SkipMatcher.isSkipDesc(descStr)) {
             return true;
         }
         String viewId = null;

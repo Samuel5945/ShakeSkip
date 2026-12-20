@@ -4,17 +4,17 @@
 「跳过 / Skip」按钮；也可以开启「自动跳过」。现在支持应用级规则、支付保护、
 摇动诊断和自更新。
 
-- 当前版本：**0.3**（versionCode 20）
+- 当前版本：**0.4**（versionCode 21）
 - 包名：`com.dsh.shakeskip`
 - 开源协议：[MIT](LICENSE)
 - GitHub：<https://github.com/Samuel5945/ShakeSkip>
 - 下载：
   - GitHub Releases：<https://github.com/Samuel5945/ShakeSkip/releases>
   - 夸克网盘：<https://pan.quark.cn/s/cec3a2197bbf>
-- 文件名：`ShakeSkip-0.3.apk`
+- 文件名：`ShakeSkip-0.4.apk`
 
-> v0.1 是第一个公开版本（内部开发版到 2.7）；当前 v0.3 的 versionCode 为 20，
-> 可以直接覆盖 v0.1 / v0.2。
+> v0.1 是第一个公开版本（内部开发版到 2.7）；当前 v0.4 的 versionCode 为 21，
+> 可以直接覆盖 v0.1 / v0.2 / v0.3。
 
 ## 功能
 
@@ -30,7 +30,7 @@
 
 ## 安装
 
-1. 从 GitHub Releases 或夸克网盘下载 `ShakeSkip-0.3.apk`，用文件管理器安装
+1. 从 GitHub Releases 或夸克网盘下载 `ShakeSkip-0.4.apk`，用文件管理器安装
    （需要允许安装未知应用）。
 2. 打开「摇一摇」，点「去开启」，在系统无障碍列表里找到「摇一摇」并打开。
 3. Android 13 及以上如果提示「受限设置」：到 系统设置 → 应用 → 摇一摇 →
@@ -207,6 +207,11 @@ java -cp build/test com.dsh.shakeskip.VersionUtilTest
 
 ## 更新记录
 
+- **v0.4**：修复自动跳过把 DSH Go 等界面里的文件卡片误识别成“跳过”：
+  ① contentDescription 不再走通用 id 匹配（之前 `ShakeSkip-0.3.apk` 里的 `skip`
+  会被当成跳过控件）；只认明确的广告 SDK 控件名或资源 id；
+  ② 文件名（`.apk`、`.md` 等）直接排除，不再点击安装包/说明文件；
+  ③ 补充 ShakeSkip 安装包与 README 的回归测试。
 - **v0.3**：修复部分网络下 GitHub 直连下载超时：
   ① 下载优先走 GitHub API 的 release assets 接口
   （`api.github.com/repos/<owner>/<repo>/releases/assets/<id>`，`Accept: application/octet-stream`），

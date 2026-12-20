@@ -28,6 +28,8 @@ public class SkipMatcherTest {
                 "This is a very long paragraph that mentions skip somewhere inside",
                 // 本应用在桌面上的名字，之前被自动跳过误当成按钮
                 "摇一摇跳过广告", "自动跳过", "SuperSkip", "广告跳过",
+                // DSH Go 文件卡片里的安装包/说明文件，不能识别成跳过
+                "ShakeSkip", "ShakeSkip-0.3.apk", "ShakeSkip-README.md",
                 // 支付/密码/验证等正常流程按钮
                 "跳过密码", "跳过验证", "跳过绑卡", "跳过设置", "跳过登录",
                 "跳过支付", "跳过此步骤", "跳过更新", "跳过流程", "跳过下一步",
@@ -76,10 +78,39 @@ public class SkipMatcherTest {
                 "com.example:id/fake_skip", "com.example:id/skip_invalid",
                 "com.example:id/skip_password", "com.example:id/pay_skip",
                 "com.example:id/skip_verify", "com.example:id/skip_login",
-                "com.example:id/sms_count_down", null
+                "com.example:id/sms_count_down", "ShakeSkip-0.3.apk",
+                "ShakeSkip-README.md", null
         };
         for (String id : notSkipIds) {
             expect(!SkipMatcher.isSkipId(id), "should not skip by id: [" + id + "]");
+        }
+
+        String[] skipDescs = {
+                "GdtCountDownView", "GdtCountDownView ",
+                "com.byted.pangle:id/tt_splash_skip_btn"
+        };
+        for (String desc : skipDescs) {
+            expect(SkipMatcher.isSkipDesc(desc), "should skip by desc: [" + desc + "]");
+        }
+        String[] notSkipDescs = {
+                "", "ShakeSkip", "ShakeSkip-0.3.apk", "ShakeSkip-README.md",
+                "v0.3：更新下载优先走 GitHub", "Skip", "跳过", null
+        };
+        for (String desc : notSkipDescs) {
+            expect(!SkipMatcher.isSkipDesc(desc), "should not skip by desc: [" + desc + "]");
+        }
+
+        String[] fileNames = {
+                "ShakeSkip-0.3.apk", "ShakeSkip-README.md", "v0.3 更新说明.md",
+                "download/app.apk", "a.zip", "123.apk"
+        };
+        for (String name : fileNames) {
+            expect(SkipMatcher.isFileName(name), "should be file name: [" + name + "]");
+        }
+        String[] notFileNames = {"", "ShakeSkip", "跳过", "Skip Ad",
+                "com.byted.pangle:id/tt_splash_skip_btn", "GdtCountDownView", null};
+        for (String name : notFileNames) {
+            expect(!SkipMatcher.isFileName(name), "should not be file name: [" + name + "]");
         }
 
         String[] closeIds = {

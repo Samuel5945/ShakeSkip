@@ -22,6 +22,14 @@ final class SkipMatcher {
             "ad", "ads", "in", "s", "sec", "secs", "second", "seconds", "now"
     };
 
+    /** 文件名后缀：文件列表里的 ShakeSkip-*.apk / *.md 不能当成跳过按钮。 */
+    private static final String[] DOCUMENT_EXTENSIONS = {
+            ".apk", ".apks", ".xapk", ".apkm", ".zip", ".rar", ".7z", ".md",
+            ".txt", ".json", ".html", ".htm", ".pdf", ".doc", ".docx", ".xls",
+            ".xlsx", ".ppt", ".pptx", ".csv", ".log", ".png", ".jpg", ".jpeg",
+            ".webp", ".gif", ".mp4", ".mp3", ".flac", ".wav"
+    };
+
     /** 支付/金融类应用：在这些应用里不做任何自动/手动点击。 */
     private static final String[] PAYMENT_PACKAGES = {
             "com.eg.android.AlipayGphone",
@@ -97,6 +105,52 @@ final class SkipMatcher {
         }
         return skipPrefixAllowed(s.substring(0, en))
                 && skipSuffixAllowedLatin(lower.substring(en + 4));
+    }
+
+    /** 文字/描述里是否包含文件名（如 ShakeSkip-0.3.apk、ShakeSkip-README.md）。 */
+    static boolean isFileName(String raw) {
+        String s = normalize(raw).toLowerCase(Locale.ROOT);
+        if (s.isEmpty()) {
+            return false;
+        }
+        for (String ext : DOCUMENT_EXTENSIONS) {
+            int from = 0;
+            while (true) {
+                int idx = s.indexOf(ext, from);
+                if (idx < 0) {
+                    break;
+                }
+                int end = idx + ext.length();
+                boolean before = idx > 0 && (Character.isLetterOrDigit(s.charAt(idx - 1))
+                        || s.charAt(idx - 1) == '_' || s.charAt(idx - 1) == '-');
+                boolean after = end >= s.length() || !Character.isLetterOrDigit(s.charAt(end));
+                if (before && after) {
+                    return true;
+                }
+                from = idx + 1;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * contentDescription 里偶尔会直接写广告 SDK 的控件名/资源 id（例如 GDT 的
+     * GdtCountDownView）。不能把随便含 "skip" 的描述（如 ShakeSkip-0.3.apk）当成跳过；
+     * 这类文件名和普通文本交给 isSkip() 的严格规则处理。
+     */
+    static boolean isSkipDesc(String raw) {
+        String s = normalize(raw);
+        if (s.isEmpty()) {
+            return false;
+        }
+        String lower = s.toLowerCase(Locale.ROOT);
+        if (isFileName(lower)) {
+            return false;
+        }
+        if (lower.contains(":id/")) {
+            return isSkipId(lower);
+        }
+        return lower.equals("gdtcountdownview");
     }
 
     /**
@@ -189,6 +243,9 @@ final class SkipMatcher {
     static boolean isSkipId(String raw) {
         String s = normalize(raw).toLowerCase(Locale.ROOT);
         if (s.isEmpty()) {
+            return false;
+        }
+        if (isFileName(s)) {
             return false;
         }
         // 这些 id 往往属于密码/验证/支付/设置等流程，不点
