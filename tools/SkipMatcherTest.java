@@ -41,22 +41,6 @@ public class SkipMatcherTest {
             expect(!SkipMatcher.isSkip(label), "should not skip: [" + label + "]");
         }
 
-        String[] close = {
-                "关闭", "關閉", "关闭广告", "關閉廣告", "关闭广告 5s",
-                "×", "✕", "✖", "╳", "✗", "✘", "x", "X", "Close", "CLOSE", "close ad"
-        };
-        for (String label : close) {
-            expect(SkipMatcher.isClose(label), "should close: [" + label + "]");
-        }
-        String[] notClose = {
-                "", "广告", "跳过", "关闭设置", "x5", "1x", "关闭提醒",
-                "close to the edge of the screen which is a very long text label",
-                null
-        };
-        for (String label : notClose) {
-            expect(!SkipMatcher.isClose(label), "should not close: [" + label + "]");
-        }
-
         String[] skipIds = {
                 "com.byted.pangle:id/tt_splash_skip_btn",
                 "com.MobileTicket:id/tv_skip",
@@ -123,35 +107,6 @@ public class SkipMatcherTest {
         String[] notAdCloses = {"", "关闭", "×", "✕", "Close", "关闭提醒", "广告", null};
         for (String label : notAdCloses) {
             expect(!SkipMatcher.isAdClose(label), "should not be ad close: [" + label + "]");
-        }
-
-        String[] adContexts = {
-                "com.byted.pangle:id/ad_container", "com.example:id/splash_container",
-                "SplashAdActivity", "com.example:id/ad_close_btn",
-                "com.example:id/ads_container", "com.example:id/tt_splash_container"
-        };
-        for (String value : adContexts) {
-            expect(SkipMatcher.isAdContext(value), "should be ad context: [" + value + "]");
-        }
-        String[] notAdContexts = {
-                "com.android.intentresolver:id/close", "ShareSheetActivity",
-                "com.hihonor.android.share", "com.example:id/iv_close",
-                "com.example:id/header", "分享 2 项", null
-        };
-        for (String value : notAdContexts) {
-            expect(!SkipMatcher.isAdContext(value), "should not be ad context: [" + value + "]");
-        }
-
-        String[] closeIds = {
-                "com.example:id/iv_close", "com.example:id/ad_close_btn",
-                "com.baidu.netdisk:id/banner_item_close", "com.example:id/dismiss"
-        };
-        for (String id : closeIds) {
-            expect(SkipMatcher.isCloseId(id), "should close by id: [" + id + "]");
-        }
-        String[] notCloseIds = {"", "com.example:id/closed_caption", "com.example:id/ad_btn", null};
-        for (String id : notCloseIds) {
-            expect(!SkipMatcher.isCloseId(id), "should not close by id: [" + id + "]");
         }
 
         // 支付/金融场景保护

@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 ANDROID_JAR="${ANDROID_JAR:-/opt/android-sdk/android-34/android.jar}"
 D8_JAR="${D8_JAR:-/opt/android-sdk/android-14/lib/d8.jar}"
 AAPT2="${AAPT2:-aapt2}"
-VERSION_NAME="0.5"
+VERSION_NAME="0.6"
 
 OUT=build
 rm -rf "$OUT"

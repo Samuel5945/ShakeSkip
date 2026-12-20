@@ -20,7 +20,7 @@
 
     <string name="section_options">选项</string>
     <string name="opt_vibrate">跳过成功时轻震一下</string>
-    <string name="opt_close">也点广告里的「关闭 / ×」</string>
+    <string name="opt_close">也点「关闭广告」按钮</string>
     <string name="opt_auto">自动跳过</string>
     <string name="opt_diag_export">摇一摇时导出诊断记录到 下载/DSH-Go</string>
 
@@ -62,7 +62,7 @@
     <string name="update_unknown_error">未知错误</string>
 
     <string name="section_how">工作原理与说明</string>
-    <string name="how_it_works">• 摇一摇或自动跳过时，查找并点击开屏广告的「跳过 / Skip / 关闭」。\n• 支付、密码、验证码、输入法键盘等界面不会点击。\n• 诊断记录在 下载/DSH-Go/shakeskip-diag.txt（可在选项关闭）；检查更新会访问 GitHub。\n• 部分机型需要允许后台运行；更多说明见 GitHub README。</string>
+    <string name="how_it_works">• 摇一摇或自动跳过时，查找并点击开屏广告的「跳过 / Skip」或明确的「关闭广告」。\n• 支付、密码、验证码、输入法键盘等界面不会点击。\n• 诊断记录在 下载/DSH-Go/shakeskip-diag.txt（可在选项关闭）；检查更新会访问 GitHub。\n• 部分机型需要允许后台运行；更多说明见 GitHub README。</string>
 
     <string name="accessibility_description">摇一摇（或自动跳过）时，查找并点击开屏广告里的「跳过 / Skip」按钮。屏幕内容只在内存中匹配，不上传；检查更新由主界面发起。</string>
 </resources>

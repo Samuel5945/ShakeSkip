@@ -147,26 +147,6 @@ final class SkipMatcher {
                 || lower.equals("close_ad");
     }
 
-    /** 节点类名 / 资源 id 是否带有广告容器或开屏页面的上下文标记。 */
-    static boolean isAdContext(String raw) {
-        String s = normalize(raw).toLowerCase(Locale.ROOT);
-        if (s.isEmpty()) {
-            return false;
-        }
-        String[] tokens = {
-                "ad_container", "adcontainer", "ad_view", "adview", "ad_layout",
-                "ad_layer", "adlayer", "advert", "splash", "open_ad", "openad",
-                "native_ad", "nativead", "ads_container", "adscontainer",
-                "ad_close", "adclose", "close_ad"
-        };
-        for (String token : tokens) {
-            if (s.contains(token)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     /**
      * contentDescription 里偶尔会直接写广告 SDK 的控件名/资源 id（例如 GDT 的
      * GdtCountDownView）。不能把随便含 "skip" 的描述（如 ShakeSkip-0.3.apk）当成跳过；
@@ -250,25 +230,6 @@ final class SkipMatcher {
         return true;
     }
 
-    /** 右上角"关闭 / ×"类按钮，需要配合位置判断再点击。 */
-    static boolean isClose(String raw) {
-        String s = normalize(raw);
-        if (s.isEmpty() || s.length() > MAX_LABEL_LENGTH) {
-            return false;
-        }
-        if (s.contains("关闭广告") || s.contains("關閉廣告")) {
-            return true;
-        }
-        String lower = s.toLowerCase(Locale.ROOT);
-        if (lower.equals("close") || lower.equals("close ad") || lower.equals("closead")) {
-            return true;
-        }
-        return s.equals("关闭") || s.equals("關閉")
-                || s.equals("×") || s.equals("✕") || s.equals("✖")
-                || s.equals("╳") || s.equals("✗") || s.equals("✘")
-                || lower.equals("x");
-    }
-
     /**
      * 按控件 id 识别"跳过"按钮。很多广告按钮没有文字或 contentDescription，
      * 例如穿山甲的 {@code com.byted.pangle:id/tt_splash_skip_btn}，
@@ -300,19 +261,6 @@ final class SkipMatcher {
         }
         // GKD 全局开屏规则同样把 count+down（且不是 download）当作跳过控件
         return s.contains("count") && s.contains("down") && !s.contains("download");
-    }
-
-    /** 按控件 id 识别"关闭"按钮；调用方还会额外限制在屏幕右上区域。 */
-    static boolean isCloseId(String raw) {
-        String s = normalize(raw).toLowerCase(Locale.ROOT);
-        if (s.isEmpty()) {
-            return false;
-        }
-        if (s.contains("dismiss")) {
-            return true;
-        }
-        // 排除 closed_caption 这类含 "closed" 而非关闭按钮的控件
-        return s.contains("close") && !s.contains("closed");
     }
 
     /**

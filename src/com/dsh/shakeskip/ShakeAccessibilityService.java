@@ -1215,29 +1215,13 @@ public class ShakeAccessibilityService extends AccessibilityService {
         CharSequence desc = node.getContentDescription();
         String textStr = text == null ? "" : text.toString();
         String descStr = desc == null ? "" : desc.toString();
-        boolean explicitAdClose = SkipMatcher.isAdClose(textStr)
-                || SkipMatcher.isAdClose(descStr);
-        boolean matched = SkipMatcher.isClose(textStr)
-                || SkipMatcher.isClose(descStr);
-        if (!matched) {
-            String viewId = null;
-            try {
-                viewId = node.getViewIdResourceName();
-            } catch (Exception ignored) {
-                // 没有 id 权限或节点失效
-            }
-            matched = SkipMatcher.isCloseId(viewId);
-        }
-        if (!matched) {
+        // 只接受明确写着“关闭广告 / Close Ad”的按钮。
+        // 普通“关闭 / × / Close”以及普通 close id 一律不碰。
+        if (!SkipMatcher.isAdClose(textStr) && !SkipMatcher.isAdClose(descStr)) {
             return false;
         }
-        // 关闭兜底只用于开屏时间窗内，并且必须有广告上下文或明确的“关闭广告”文案；
-        // 文件分享、聊天等普通界面的右上角 X 不点。
+        // 关闭兜底只用于开屏时间窗内
         if (!isWithinSplashWindow(pkgOf(node))) {
-            return false;
-        }
-        if (!explicitAdClose && !hasAdContext(node)
-                && !SkipMatcher.isAdContext(foregroundActivity)) {
             return false;
         }
         // 只把位于屏幕右上区域的"关闭 / ×"当作广告关闭按钮
@@ -1249,25 +1233,6 @@ public class ShakeAccessibilityService extends AccessibilityService {
         float rightLine = screen.left + screen.width() * 0.60f;
         float topLine = screen.top + screen.height() * 0.32f;
         return bounds.right >= rightLine && bounds.top <= topLine;
-    }
-
-    private boolean hasAdContext(AccessibilityNodeInfo node) {
-        AccessibilityNodeInfo current = node;
-        for (int i = 0; i < 12 && current != null; i++) {
-            try {
-                if (SkipMatcher.isAdContext(current.getViewIdResourceName())) {
-                    return true;
-                }
-                CharSequence cls = current.getClassName();
-                if (cls != null && SkipMatcher.isAdContext(cls.toString())) {
-                    return true;
-                }
-                current = current.getParent();
-            } catch (Exception ignored) {
-                return false;
-            }
-        }
-        return false;
     }
 
     private boolean clickNode(AccessibilityNodeInfo node, Rect screen) {
