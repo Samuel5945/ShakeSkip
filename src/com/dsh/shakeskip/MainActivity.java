@@ -42,6 +42,7 @@ public class MainActivity extends Activity
     private int testCount;
 
     private View dot;
+    private View dotBg;
     private TextView tvStatus;
     private TextView tvStatusHint;
     private TextView tvSensValue;
@@ -58,7 +59,9 @@ public class MainActivity extends Activity
     private TextView tvVersion;
     private Button btnCheckUpdate;
     private Button btnQuarkDownload;
-    private TextView tvFooter;
+    private View howHeader;
+    private View howContent;
+    private TextView howArrow;
     private boolean updateChecking;
     private boolean updateDownloading;
     private ProgressDialog updateProgressDialog;
@@ -109,6 +112,7 @@ public class MainActivity extends Activity
                 .apply();
 
         dot = findViewById(R.id.dot);
+        dotBg = findViewById(R.id.dot_bg);
         tvStatus = findViewById(R.id.tv_status);
         tvStatusHint = findViewById(R.id.tv_status_hint);
         tvSensValue = findViewById(R.id.tv_sens_value);
@@ -125,10 +129,11 @@ public class MainActivity extends Activity
         tvVersion = findViewById(R.id.tv_version);
         btnCheckUpdate = findViewById(R.id.btn_check_update);
         btnQuarkDownload = findViewById(R.id.btn_quark_download);
-        tvFooter = findViewById(R.id.tv_footer);
+        howHeader = findViewById(R.id.how_header);
+        howContent = findViewById(R.id.how_content);
+        howArrow = findViewById(R.id.tv_how_arrow);
         String currentVersion = UpdateManager.currentVersion(this);
         tvVersion.setText(getString(R.string.update_current_version, currentVersion));
-        tvFooter.setText(getString(R.string.footer_format, currentVersion));
 
         btnEnable.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -152,6 +157,14 @@ public class MainActivity extends Activity
             @Override
             public void onClick(View v) {
                 UpdateManager.openQuark(MainActivity.this);
+            }
+        });
+        howHeader.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean expand = howContent.getVisibility() != View.VISIBLE;
+                howContent.setVisibility(expand ? View.VISIBLE : View.GONE);
+                howArrow.setText(expand ? "▼" : "▶");
             }
         });
 
@@ -289,15 +302,16 @@ public class MainActivity extends Activity
         dot.setBackgroundResource(connected ? R.drawable.dot_on : R.drawable.dot_off);
         if (connected) {
             tvStatus.setText(R.string.status_on);
-            tvStatusHint.setText(R.string.hint_on);
+            tvStatusHint.setVisibility(View.GONE);
         } else if (on) {
             tvStatus.setText(R.string.status_on_disconnected);
             tvStatusHint.setText(R.string.hint_disconnected);
+            tvStatusHint.setVisibility(View.VISIBLE);
         } else {
             tvStatus.setText(R.string.status_off);
             tvStatusHint.setText(R.string.hint_off);
+            tvStatusHint.setVisibility(View.VISIBLE);
         }
-        btnEnable.setText(on ? R.string.btn_settings : R.string.btn_enable);
     }
 
     private void ensureKeepAlive() {
@@ -317,8 +331,8 @@ public class MainActivity extends Activity
 
     private void refreshBatteryStatus() {
         boolean ignoring = isIgnoringBatteryOptimizations();
-        tvBattery.setText(ignoring ? R.string.battery_ok : R.string.battery_bad);
-        btnBattery.setText(ignoring ? R.string.battery_button_on : R.string.battery_button_off);
+        tvBattery.setText(ignoring ? R.string.bg_on : R.string.bg_off);
+        dotBg.setBackgroundResource(ignoring ? R.drawable.dot_on : R.drawable.dot_off);
     }
 
     private boolean isIgnoringBatteryOptimizations() {
