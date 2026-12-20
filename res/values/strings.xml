@@ -20,7 +20,7 @@
 
     <string name="section_options">选项</string>
     <string name="opt_vibrate">跳过成功时轻震一下</string>
-    <string name="opt_close">也点击右上角「关闭 / ×」</string>
+    <string name="opt_close">也点广告里的「关闭 / ×」</string>
     <string name="opt_auto">自动跳过</string>
     <string name="opt_diag_export">摇一摇时导出诊断记录到 下载/DSH-Go</string>
 

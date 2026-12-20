@@ -113,6 +113,35 @@ public class SkipMatcherTest {
             expect(!SkipMatcher.isFileName(name), "should not be file name: [" + name + "]");
         }
 
+        String[] adCloses = {
+                "关闭广告", "关闭广告 5s", "關閉廣告", "Close Ad", "CLOSE AD",
+                "closead", "close_ad"
+        };
+        for (String label : adCloses) {
+            expect(SkipMatcher.isAdClose(label), "should be ad close: [" + label + "]");
+        }
+        String[] notAdCloses = {"", "关闭", "×", "✕", "Close", "关闭提醒", "广告", null};
+        for (String label : notAdCloses) {
+            expect(!SkipMatcher.isAdClose(label), "should not be ad close: [" + label + "]");
+        }
+
+        String[] adContexts = {
+                "com.byted.pangle:id/ad_container", "com.example:id/splash_container",
+                "SplashAdActivity", "com.example:id/ad_close_btn",
+                "com.example:id/ads_container", "com.example:id/tt_splash_container"
+        };
+        for (String value : adContexts) {
+            expect(SkipMatcher.isAdContext(value), "should be ad context: [" + value + "]");
+        }
+        String[] notAdContexts = {
+                "com.android.intentresolver:id/close", "ShareSheetActivity",
+                "com.hihonor.android.share", "com.example:id/iv_close",
+                "com.example:id/header", "分享 2 项", null
+        };
+        for (String value : notAdContexts) {
+            expect(!SkipMatcher.isAdContext(value), "should not be ad context: [" + value + "]");
+        }
+
         String[] closeIds = {
                 "com.example:id/iv_close", "com.example:id/ad_close_btn",
                 "com.baidu.netdisk:id/banner_item_close", "com.example:id/dismiss"

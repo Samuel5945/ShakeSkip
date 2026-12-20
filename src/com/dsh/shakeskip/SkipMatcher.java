@@ -133,6 +133,40 @@ final class SkipMatcher {
         return false;
     }
 
+    /** 只有明确写着「关闭广告 / Close Ad」的按钮才算广告关闭。 */
+    static boolean isAdClose(String raw) {
+        String s = normalize(raw);
+        if (s.isEmpty()) {
+            return false;
+        }
+        if (s.contains("关闭广告") || s.contains("關閉廣告")) {
+            return true;
+        }
+        String lower = s.toLowerCase(Locale.ROOT);
+        return lower.equals("close ad") || lower.equals("closead")
+                || lower.equals("close_ad");
+    }
+
+    /** 节点类名 / 资源 id 是否带有广告容器或开屏页面的上下文标记。 */
+    static boolean isAdContext(String raw) {
+        String s = normalize(raw).toLowerCase(Locale.ROOT);
+        if (s.isEmpty()) {
+            return false;
+        }
+        String[] tokens = {
+                "ad_container", "adcontainer", "ad_view", "adview", "ad_layout",
+                "ad_layer", "adlayer", "advert", "splash", "open_ad", "openad",
+                "native_ad", "nativead", "ads_container", "adscontainer",
+                "ad_close", "adclose", "close_ad"
+        };
+        for (String token : tokens) {
+            if (s.contains(token)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * contentDescription 里偶尔会直接写广告 SDK 的控件名/资源 id（例如 GDT 的
      * GdtCountDownView）。不能把随便含 "skip" 的描述（如 ShakeSkip-0.3.apk）当成跳过；

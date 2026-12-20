@@ -1213,8 +1213,12 @@ public class ShakeAccessibilityService extends AccessibilityService {
     private boolean isCloseNode(AccessibilityNodeInfo node, Rect screen) {
         CharSequence text = node.getText();
         CharSequence desc = node.getContentDescription();
-        boolean matched = SkipMatcher.isClose(text == null ? "" : text.toString())
-                || SkipMatcher.isClose(desc == null ? "" : desc.toString());
+        String textStr = text == null ? "" : text.toString();
+        String descStr = desc == null ? "" : desc.toString();
+        boolean explicitAdClose = SkipMatcher.isAdClose(textStr)
+                || SkipMatcher.isAdClose(descStr);
+        boolean matched = SkipMatcher.isClose(textStr)
+                || SkipMatcher.isClose(descStr);
         if (!matched) {
             String viewId = null;
             try {
@@ -1227,6 +1231,15 @@ public class ShakeAccessibilityService extends AccessibilityService {
         if (!matched) {
             return false;
         }
+        // 关闭兜底只用于开屏时间窗内，并且必须有广告上下文或明确的“关闭广告”文案；
+        // 文件分享、聊天等普通界面的右上角 X 不点。
+        if (!isWithinSplashWindow(pkgOf(node))) {
+            return false;
+        }
+        if (!explicitAdClose && !hasAdContext(node)
+                && !SkipMatcher.isAdContext(foregroundActivity)) {
+            return false;
+        }
         // 只把位于屏幕右上区域的"关闭 / ×"当作广告关闭按钮
         Rect bounds = new Rect();
         node.getBoundsInScreen(bounds);
@@ -1236,6 +1249,25 @@ public class ShakeAccessibilityService extends AccessibilityService {
         float rightLine = screen.left + screen.width() * 0.60f;
         float topLine = screen.top + screen.height() * 0.32f;
         return bounds.right >= rightLine && bounds.top <= topLine;
+    }
+
+    private boolean hasAdContext(AccessibilityNodeInfo node) {
+        AccessibilityNodeInfo current = node;
+        for (int i = 0; i < 12 && current != null; i++) {
+            try {
+                if (SkipMatcher.isAdContext(current.getViewIdResourceName())) {
+                    return true;
+                }
+                CharSequence cls = current.getClassName();
+                if (cls != null && SkipMatcher.isAdContext(cls.toString())) {
+                    return true;
+                }
+                current = current.getParent();
+            } catch (Exception ignored) {
+                return false;
+            }
+        }
+        return false;
     }
 
     private boolean clickNode(AccessibilityNodeInfo node, Rect screen) {
